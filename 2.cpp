@@ -35,20 +35,22 @@ void drawChar(RenderTarget& target, char c, Vector2f pos, float w, float h, floa
             target.draw(d1); target.draw(d2); break;
         }
         case 'A': seg({x,by},{mx,y}); seg({mx,y},{rx,by}); seg({x+w*0.2f,my+h*0.1f},{rx-w*0.2f,my+h*0.1f}); break;
-        case 'Y': seg({x,y},{mx,my}); seg({rx,y},{mx,my}); seg({mx,my},{mx,by}); break;
-        case 'N': seg({x,by},{x,y}); seg({x,y},{rx,by}); seg({rx,by},{rx,y}); break;
+        case 'C': seg({rx,y},{x,y}); seg({x,y},{x,by}); seg({x,by},{rx,by}); break;
         case 'D': seg({x,y},{x,by}); seg({x,y},{rx-w*0.2f,y}); seg({rx-w*0.2f,y},{rx,y+h*0.2f}); seg({rx,y+h*0.2f},{rx,by-h*0.2f}); seg({rx,by-h*0.2f},{rx-w*0.2f,by}); seg({rx-w*0.2f,by},{x,by}); break;
-        case 'L': seg({x,y},{x,by}); seg({x,by},{rx,by}); break;
-        case 'I': seg({mx,y},{mx,by}); seg({x+w*0.2f,y},{rx-w*0.2f,y}); seg({x+w*0.2f,by},{rx-w*0.2f,by}); break;
-        case 'G': seg({rx,y},{x,y}); seg({x,y},{x,by}); seg({x,by},{rx,by}); seg({rx,by},{rx,my}); seg({rx,my},{mx,my}); break;
-        case 'P': seg({x,by},{x,y}); seg({x,y},{rx,y}); seg({rx,y},{rx,my}); seg({rx,my},{x,my}); break;
-        case 'T': seg({x,y},{rx,y}); seg({mx,y},{mx,by}); break;
-        case 'O': seg({x,y},{rx,y}); seg({rx,y},{rx,by}); seg({rx,by},{x,by}); seg({x,by},{x,y}); break;
-        case 'S': seg({rx,y},{x,y}); seg({x,y},{x,my}); seg({x,my},{rx,my}); seg({rx,my},{rx,by}); seg({rx,by},{x,by}); break;
-        case 'U': seg({x,y},{x,by}); seg({x,by},{rx,by}); seg({rx,by},{rx,y}); break;
         case 'E': seg({rx,y},{x,y}); seg({x,y},{x,by}); seg({x,by},{rx,by}); seg({x,my},{rx-w*0.2f,my}); break;
+        case 'G': seg({rx,y},{x,y}); seg({x,y},{x,by}); seg({x,by},{rx,by}); seg({rx,by},{rx,my}); seg({rx,my},{mx,my}); break;
+        case 'I': seg({mx,y},{mx,by}); seg({x+w*0.2f,y},{rx-w*0.2f,y}); seg({x+w*0.2f,by},{rx-w*0.2f,by}); break;
+        case 'L': seg({x,y},{x,by}); seg({x,by},{rx,by}); break;
+        case 'M': seg({x,by},{x,y}); seg({x,y},{mx,my}); seg({mx,my},{rx,y}); seg({rx,y},{rx,by}); break;
+        case 'N': seg({x,by},{x,y}); seg({x,y},{rx,by}); seg({rx,by},{rx,y}); break;
+        case 'O': seg({x,y},{rx,y}); seg({rx,y},{rx,by}); seg({rx,by},{x,by}); seg({x,by},{x,y}); break;
+        case 'P': seg({x,by},{x,y}); seg({x,y},{rx,y}); seg({rx,y},{rx,my}); seg({rx,my},{x,my}); break;
         case 'R': seg({x,by},{x,y}); seg({x,y},{rx,y}); seg({rx,y},{rx,my}); seg({rx,my},{x,my}); seg({mx,my},{rx,by}); break;
+        case 'S': seg({rx,y},{x,y}); seg({x,y},{x,my}); seg({x,my},{rx,my}); seg({rx,my},{rx,by}); seg({rx,by},{x,by}); break;
+        case 'T': seg({x,y},{rx,y}); seg({mx,y},{mx,by}); break;
+        case 'U': seg({x,y},{x,by}); seg({x,by},{rx,by}); seg({rx,by},{rx,y}); break;
         case 'V': seg({x,y},{mx,by}); seg({mx,by},{rx,y}); break;
+        case 'Y': seg({x,y},{mx,my}); seg({rx,y},{mx,my}); seg({mx,my},{mx,by}); break;
         default: break;
     }
 }
@@ -84,7 +86,7 @@ int main() {
     float baseY = 470.f;
     float leftX = 120.f;
     float rightX = 630.f;
-    float scale = 3.0f; 
+    float scale = 3.0f;
     int ticks[5] = {0, 25, 50, 75, 100};
     std::string tickLabels[5] = {"0", "25", "50", "75", "100"};
     for (int i = 0; i < 5; ++i) {
@@ -125,7 +127,7 @@ int main() {
             bar.setOutlineThickness(2.5f);
             bar.setOutlineColor(Color(22, 163, 74));
         } else {
-            bar.setFillColor(Color(96, 165, 250));
+            bar.setFillColor(Color(96, 165, 250)); 
         }
         rt.draw(bar);
         float valX = barX + (barW - data[i].scoreLabel.size() * 12.5f) / 2.f;
