@@ -19,12 +19,12 @@ jobs:
       - name: Install SFML
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsfml-dev
+          sudo apt-get install -y libsfml-dev xvfb
 
       - name: Compile and Run
         run: |
           g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
-          ./sfml_app
+          xvfb-run -a ./sfml_app
 
       - name: Show Output Image
         run: |
