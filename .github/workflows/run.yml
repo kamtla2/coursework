@@ -1,20 +1,39 @@
-- name: Компиляция (G++ 17 + SFML)
-        run: |
-          ls -la
-          g++ -std=c++17 -Wall -Wextra 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
+name: Build and Run Student Grades
 
-      - name: SFML графикалық бағдарламасын іске қосу (Variant 23)
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile C++ program
+        run: g++ -std=c++17 -O2 -Wall -Wextra main.cpp -o student_grades
+
+      - name: Run program with sample input
         run: |
-          xvfb-run -a -s "-screen 0 800x600x24" bash -c '
-            ./sfml_app &
-            APP_PID=$!
-            sleep 2
-            if kill -0 "$APP_PID" 2>/dev/null; then
-              import -window root -display "$DISPLAY" sfml_result.png || xwd -root -display "$DISPLAY" -out /tmp/screen.xwd
-              kill "$APP_PID" 2>/dev/null || true
-            else
-              echo "Error: ./sfml_app exited before screenshot was taken"
-              exit 1
-            fi
-          '
-          ls -lh sfml_result.png
+          ./student_grades << 'EOF'
+          2
+          Alice Smith
+          S101
+          Math
+          95
+          Physics
+          88
+          History
+          92
+          Bob Jones
+          S102
+          Math
+          78
+          Physics
+          84
+          History
+          80
+          EOF
