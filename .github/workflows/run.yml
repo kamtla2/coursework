@@ -1,4 +1,4 @@
-name: SFML Auto Compile & Screenshot
+name: SFML Auto Compile & Preview
 
 on:
   push:
@@ -13,31 +13,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Кодты жүктеу (Checkout)
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: SFML кітапханасын орнату
+      - name: Install SFML
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsfml-dev xvfb imagemagick
+          sudo apt-get install -y libsfml-dev xvfb
 
-      - name: Компиляция (G++ 17 + SFML)
+      - name: Compile & Run
         run: |
           g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
+          xvfb-run timeout 2s ./sfml_app || true
 
-      - name: SFML графикалық бағдарламасын іске қосу (Variant 23)
+      - name: Show Output Image
         run: |
-          xvfb-run -s "-screen 0 800x600x24" bash -c '
-            ./sfml_app &
-            APP_PID=$!
-            sleep 2
-            import -window root sfml_result.png
-            kill $APP_PID || true
-          '
-          echo "SFML бағдарламасы сәтті іске қосылды және скриншот жасалды!"
-
-      - name: SFML скриншотын жүктеу (Artifact)
-        uses: actions/upload-artifact@v4
-        with:
-          name: sfml-variant23-screenshot
-          path: sfml_result.png
+          IMG_B64=$(base64 -w 0 sfml_result.png)
+          echo "### Нәтиже (Variant 23)" >> $GITHUB_STEP_SUMMARY
+          echo "<img src=\"data:image/png;base64,$IMG_B64\" width=\"600\" />" >> $GITHUB_STEP_SUMMARY
