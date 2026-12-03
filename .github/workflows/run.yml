@@ -5,13 +5,16 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 jobs:
   build-and-run:
     runs-on: ubuntu-latest
 
     steps:
       - name: Кодты жүктеу (Checkout)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: SFML кітапханасын орнату
         run: |
@@ -34,7 +37,7 @@ jobs:
           echo "SFML бағдарламасы сәтті іске қосылды және скриншот жасалды!"
 
       - name: SFML скриншотын жүктеу (Artifact)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: sfml-variant23-screenshot
           path: sfml_result.png
