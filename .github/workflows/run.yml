@@ -1,30 +1,7 @@
-name: SFML Auto Compile & Screenshot
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  LIBGL_ALWAYS_SOFTWARE: "1"
-
-jobs:
-  build-and-run:
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Кодты жүктеу (Checkout)
-        uses: actions/checkout@v5
-
-      - name: SFML кітапханасын орнату
+- name: Компиляция (G++ 17 + SFML)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libsfml-dev xvfb imagemagick mesa-utils
-
-      - name: Компиляция (G++ 17 + SFML)
-        run: |
-          g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
+          ls -la
+          g++ -std=c++17 -Wall -Wextra 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
 
       - name: SFML графикалық бағдарламасын іске қосу (Variant 23)
         run: |
@@ -32,14 +9,12 @@ jobs:
             ./sfml_app &
             APP_PID=$!
             sleep 2
-            import -window root -display "$DISPLAY" sfml_result.png
-            kill "$APP_PID" 2>/dev/null || true
+            if kill -0 "$APP_PID" 2>/dev/null; then
+              import -window root -display "$DISPLAY" sfml_result.png || xwd -root -display "$DISPLAY" -out /tmp/screen.xwd
+              kill "$APP_PID" 2>/dev/null || true
+            else
+              echo "Error: ./sfml_app exited before screenshot was taken"
+              exit 1
+            fi
           '
           ls -lh sfml_result.png
-          echo "SFML бағдарламасы сәтті іске қосылды және скриншот жасалды!"
-
-      - name: SFML скриншотын жүктеу (Artifact)
-        uses: actions/upload-artifact@v5
-        with:
-          name: sfml-variant23-screenshot
-          path: sfml_result.png
