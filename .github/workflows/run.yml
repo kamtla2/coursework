@@ -3,10 +3,12 @@ name: SFML Auto Compile & Preview
 on:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'sfml_result.png'
   workflow_dispatch:
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+permissions:
+  contents: write
 
 jobs:
   build-and-run:
@@ -26,8 +28,10 @@ jobs:
           g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
           xvfb-run -a ./sfml_app
 
-      - name: Upload Result Image
-        uses: actions/upload-artifact@v4
-        with:
-          name: sfml-variant23-result
-          path: sfml_result.png
+      - name: Save Output Image to Repo
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add sfml_result.png
+          git commit -m "Update output image" || exit 0
+          git push
