@@ -1,4 +1,4 @@
-name: SFML Auto Compile & Preview
+name: Coursework Variant 23 - Build & Run
 
 on:
   push:
@@ -9,6 +9,9 @@ on:
 
 permissions:
   contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
   build-and-run:
@@ -23,10 +26,42 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libsfml-dev xvfb
 
-      - name: Compile and Run
+      - name: Task 2 - Compile and Run (2.cpp)
         run: |
           g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
           xvfb-run -a ./sfml_app
+
+      - name: Task 3 - Compile and Interactive Run (3.cpp + input3.txt)
+        run: |
+          g++ -std=c++17 3.cpp -o task3_app
+          python3 -c '
+          import pty, os
+          with open("input3.txt") as f:
+              lines = f.read().splitlines()
+          pid, fd = pty.fork()
+          if pid == 0:
+              os.execv("./task3_app", ["./task3_app"])
+          else:
+              out = bytearray()
+              idx = 0
+              while True:
+                  try:
+                      data = os.read(fd, 1024)
+                      if not data:
+                          break
+                      out.extend(data)
+                      if data.endswith(b": ") and idx < len(lines):
+                          os.write(fd, (lines[idx] + "\n").encode())
+                          idx += 1
+                  except OSError:
+                      break
+              with open("dialog_output.txt", "wb") as log:
+                  log.write(out)
+          '
+          echo "### Task 3: Interactive Console Session (Variant 23)" >> $GITHUB_STEP_SUMMARY
+          echo '```text' >> $GITHUB_STEP_SUMMARY
+          tr -d '\r' < dialog_output.txt >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
 
       - name: Save Output Image to Repo
         run: |
