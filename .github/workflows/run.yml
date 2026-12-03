@@ -26,8 +26,8 @@ jobs:
           g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
           xvfb-run -a ./sfml_app
 
-      - name: Show Output Image
-        run: |
-          IMG_B64=$(base64 -w 0 sfml_result.png)
-          echo "### Result (Variant 23)" >> $GITHUB_STEP_SUMMARY
-          echo "<img src=\"data:image/png;base64,$IMG_B64\" width=\"600\" />" >> $GITHUB_STEP_SUMMARY
+      - name: Upload Result Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: sfml-variant23-result
+          path: sfml_result.png
