@@ -7,6 +7,7 @@ on:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  LIBGL_ALWAYS_SOFTWARE: "1"
 
 jobs:
   build-and-run:
@@ -19,7 +20,7 @@ jobs:
       - name: SFML кітапханасын орнату
         run: |
           sudo apt-get update
-          sudo apt-get install -y libsfml-dev xvfb imagemagick
+          sudo apt-get install -y libsfml-dev xvfb imagemagick mesa-utils
 
       - name: Компиляция (G++ 17 + SFML)
         run: |
@@ -27,13 +28,14 @@ jobs:
 
       - name: SFML графикалық бағдарламасын іске қосу (Variant 23)
         run: |
-          xvfb-run -s "-screen 0 800x600x24" bash -c '
+          xvfb-run -a -s "-screen 0 800x600x24" bash -c '
             ./sfml_app &
             APP_PID=$!
             sleep 2
-            import -window root sfml_result.png
-            kill $APP_PID || true
+            import -window root -display "$DISPLAY" sfml_result.png
+            kill "$APP_PID" 2>/dev/null || true
           '
+          ls -lh sfml_result.png
           echo "SFML бағдарламасы сәтті іске қосылды және скриншот жасалды!"
 
       - name: SFML скриншотын жүктеу (Artifact)
