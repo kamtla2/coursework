@@ -1,0 +1,25 @@
+3
+Ayan
+S101
+Algorithms and Programming
+90
+Linear Algebra
+80
+Physics
+100
+Dana
+S102
+Algorithms and Programming
+85
+Linear Algebra
+90
+Physics
+80
+Ali
+S103
+Algorithms and Programming
+100
+Linear Algebra
+90
+Physics
+80
