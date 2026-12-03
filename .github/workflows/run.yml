@@ -1,0 +1,40 @@
+name: SFML Auto Compile & Screenshot
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Кодты жүктеу (Checkout)
+        uses: actions/checkout@v4
+
+      - name: SFML кітапханасын орнату
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libsfml-dev xvfb imagemagick
+
+      - name: Компиляция (G++ 17 + SFML)
+        run: |
+          g++ -std=c++17 2.cpp -o sfml_app -lsfml-graphics -lsfml-window -lsfml-system
+
+      - name: SFML графикалық бағдарламасын іске қосу (Variant 23)
+        run: |
+          xvfb-run -s "-screen 0 800x600x24" bash -c '
+            ./sfml_app &
+            APP_PID=$!
+            sleep 2
+            import -window root sfml_result.png
+            kill $APP_PID || true
+          '
+          echo "SFML бағдарламасы сәтті іске қосылды және скриншот жасалды!"
+
+      - name: SFML скриншотын жүктеу (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: sfml-variant23-screenshot
+          path: sfml_result.png
